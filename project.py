@@ -2,6 +2,7 @@ import librosa
 import numpy as np
 from dtw import *
 
+sr = 8_000_000
 
 
 ZB_files_original = [
@@ -39,6 +40,7 @@ JF_files_original = [
     "8KHz_JF_06.wav",
     "8KHz_JF_07.wav",
     "8KHz_JF_08.wav",
+    "8KHz_JF_09.wav",
     "8KHz_JF_09.wav",
 ]
 
@@ -105,6 +107,7 @@ JF_files_gsm = [
     "GSM JF_07.wav",
     "GSM JF_08.wav",
     "GSM JF_09.wav",
+    "GSM JF_09.wav",
 ]
 
 HN_files_gsm = [
@@ -147,8 +150,45 @@ file_groups = [
 ]
 
 
+file_tuples = []
+
+
 for group in file_groups:
     for file in group:
-        print("loading ", file)
-        file = librosa.load("waves/" + file, sr=8_000_000, mono=True,  dtype=np.float32)
+        file_tuples.append((file, librosa.load("waves/" + file, sr=sr, mono=True,  dtype=np.float32)))
 
+
+def calculate_distance(file1, file2):
+    file1_mfccs = librosa.feature.mfcc(y=file1, sr=sr, n_mfcc=14, n_fft=2048, hop_length=1024)
+    file2_mfccs = librosa.feature.mfcc(y=file2, sr=sr, n_mfcc=14, n_fft=2048, hop_length=1024)
+
+    query = np.transpose(file1_mfccs[1:, :])
+    reference = np.transpose(file2_mfccs[1:, :])
+
+    alignment = dtw(query, reference, keep_internals=True, dist_method="euclidean", step_pattern='symmetric2')
+
+    distance_normalized = alignment.distance / (query.size + reference.size)
+
+    return distance_normalized
+
+
+def compare(item1, item2):
+    return a
+    pass
+
+    musisz w jakis sposob pogrupowac po mówcach, potem potrzeba liczyc statystyki uwzgledniające to
+
+
+for (file1_name, file1) in file_tuples:
+    print("calcualting distance to ", file1_name)
+
+    distances = []
+
+    for (file2_name, file2) in file_tuples:
+        if (file1_name == file2_name): continue
+
+        distance = calculate_distance(file1, file2)
+
+        distances.append((file2_name, distance))
+
+    distances_sorted = sorted(distance, compare=compare)
