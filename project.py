@@ -136,26 +136,65 @@ BJ_files_gsm = [
 ]
 
 
-file_groups = [
-    ZB_files_original,
-    ZB_files_gsm,
-    PK_files_original,
-    PK_files_gsm,
-    JF_files_original,
-    JF_files_gsm,
-    HN_files_original,
-    HN_files_gsm,
-    BJ_files_original,
-    BJ_files_gsm
+ZB_file_group = [
+    *ZB_files_original,
+    *ZB_files_gsm,
 ]
 
+PK_file_group = [
+    *ZB_files_original,
+    *ZB_files_gsm,
+]
+
+JF_file_group = [
+    *ZB_files_original,
+    *ZB_files_gsm,
+]
+
+HN_file_group = [
+    *ZB_files_original,
+    *ZB_files_gsm,
+]
+
+BJ_file_group = [
+    *ZB_files_original,
+    *ZB_files_gsm,
+]
+
+
+ZB_file_tuples = []
+PK_file_tuples = []
+JF_file_tuples = []
+HN_file_tuples = []
+BJ_file_tuples = []
 
 file_tuples = []
 
 
-for group in file_groups:
-    for file in group:
-        file_tuples.append((file, librosa.load("waves/" + file, sr=sr, mono=True,  dtype=np.float32)))
+for file in ZB_file_group:
+    loaded_file = librosa.load("waves/" + file, sr=sr, mono=True,  dtype=np.float32)
+    file_tuples.append((file, loaded_file))
+    ZB_file_tuples.append((file, loaded_file))
+
+for file in PK_file_group:
+    loaded_file = librosa.load("waves/" + file, sr=sr, mono=True,  dtype=np.float32)
+    file_tuples.append((file, loaded_file))
+    PK_file_tuples.append((file, loaded_file))
+
+for file in JF_file_group:
+    loaded_file = librosa.load("waves/" + file, sr=sr, mono=True,  dtype=np.float32)
+    file_tuples.append((file, loaded_file))
+    JF_file_tuples.append((file, loaded_file))
+
+for file in HN_file_group:
+    loaded_file = librosa.load("waves/" + file, sr=sr, mono=True,  dtype=np.float32)
+    file_tuples.append((file, loaded_file))
+    HN_file_tuples.append((file, loaded_file))
+
+for file in BJ_file_group:
+    loaded_file = librosa.load("waves/" + file, sr=sr, mono=True,  dtype=np.float32)
+    file_tuples.append((file, loaded_file))
+    BJ_file_tuples.append((file, loaded_file))
 
 
 def calculate_distance(file1, file2):
@@ -172,23 +211,36 @@ def calculate_distance(file1, file2):
     return distance_normalized
 
 
-def compare(item1, item2):
-    return a
-    pass
+def compare_distances_with_names(item1, item2):
+    return item1[1] - item2[1]
 
-    musisz w jakis sposob pogrupowac po mówcach, potem potrzeba liczyc statystyki uwzgledniające to
-
-
-for (file1_name, file1) in file_tuples:
-    print("calcualting distance to ", file1_name)
-
+def get_all_distances_sorted(file_name, file):
     distances = []
 
     for (file2_name, file2) in file_tuples:
-        if (file1_name == file2_name): continue
+        if (file_name == file2_name): continue
+        print("calculating distance from file" + file_name + "to file " + file2_name)
 
-        distance = calculate_distance(file1, file2)
+        distance = calculate_distance(file[0], file2[0])
 
         distances.append((file2_name, distance))
 
-    distances_sorted = sorted(distance, compare=compare)
+    distances_sorted = sorted(distance, compare=compare_distances_with_names)
+
+    return distances_sorted
+
+
+
+def calculate_distances_for_one_group(group, group_code):
+    for (file_name, file) in group:
+        distances = get_all_distances_sorted(file_name, file)
+
+        print("first 19 distances for file " + file) 
+
+        for i in range(19):
+            print(distances[i])
+
+        return
+
+
+calculate_distances_for_one_group(ZB_file_tuples, "ZB")
